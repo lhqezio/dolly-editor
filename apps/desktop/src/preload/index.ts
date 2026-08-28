@@ -2,14 +2,41 @@ import { contextBridge, ipcRenderer } from "electron";
 import { CHANNELS } from "../shared/channels";
 import type { McpBridgeRequest } from "../shared/mcp";
 
+const productionOpenHandlers = new Set<(path: string) => void>();
+const pendingProductionPaths: string[] = [];
+
+ipcRenderer.on(CHANNELS.dollyProductionOpenEvent, (_event, productionPath: unknown) => {
+  if (typeof productionPath !== "string") return;
+  if (productionOpenHandlers.size === 0) {
+    pendingProductionPaths.push(productionPath);
+    return;
+  }
+  for (const handler of productionOpenHandlers) handler(productionPath);
+});
+
+contextBridge.exposeInMainWorld("dolly", {
+  production: {
+    choose: () => ipcRenderer.invoke(CHANNELS.dollyProductionChoose, undefined),
+    inspect: (productionPath: string) =>
+      ipcRenderer.invoke(CHANNELS.dollyProductionInspect, { path: productionPath }),
+    onOpen: (handler: (productionPath: string) => void) => {
+      productionOpenHandlers.add(handler);
+      for (const productionPath of pendingProductionPaths.splice(0)) {
+        handler(productionPath);
+      }
+      return () => productionOpenHandlers.delete(handler);
+    },
+  },
+});
+
 contextBridge.exposeInMainWorld("openreel", {
   platform: "desktop",
-  publicOrigin: "https://app.openreel.video",
+  publicOrigin: "app://dolly-editor",
   probeHardware: () => ipcRenderer.invoke(CHANNELS.probeHardware, undefined),
   onMenuAction: (cb: (id: string) => void) => {
     const handler = (_event: unknown, id: string) => cb(id);
-    ipcRenderer.on("openreel:menu:action", handler);
-    return () => ipcRenderer.removeListener("openreel:menu:action", handler);
+    ipcRenderer.on("dolly:menu:action", handler);
+    return () => ipcRenderer.removeListener("dolly:menu:action", handler);
   },
   fs: {
     showSaveDialog: (opts: unknown) => ipcRenderer.invoke(CHANNELS.fsShowSaveDialog, opts),

@@ -4,7 +4,7 @@ import { buildMenuTemplate } from "../src/main/app-menu";
 describe("buildMenuTemplate", () => {
   it("includes the app menu first on mac and not on others", () => {
     const mac = buildMenuTemplate("darwin");
-    expect(mac[0].label).toBe("OpenReel");
+    expect(mac[0].label).toBe("Dolly Editor");
     const win = buildMenuTemplate("win32");
     expect(win[0].label).toBe("File");
   });
@@ -14,7 +14,7 @@ describe("buildMenuTemplate", () => {
   });
   it("File>New uses CmdOrCtrl+N", () => {
     const file = buildMenuTemplate("win32").find((m) => m.label === "File");
-    const item = file?.submenu?.find((s) => s.label === "New Project");
+    const item = file?.submenu?.find((s) => s.label === "New Blank Project");
     expect(item?.accelerator).toBe("CmdOrCtrl+N");
   });
   it("exposes settings with the platform shortcut", () => {

@@ -1,8 +1,8 @@
-# OpenReel rigging sidecars
+# Dolly Editor rigging sidecars
 
 This folder is the desktop app's optional rigging backend resource root.
 
-In development, OpenReel checks this folder first after environment overrides:
+In development, Dolly Editor checks this folder first after environment overrides:
 
 - `OPENREEL_BLENDER_PATH=/absolute/path/to/blender`
 - `BLENDER_PATH=/absolute/path/to/blender`

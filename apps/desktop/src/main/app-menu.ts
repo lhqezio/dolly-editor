@@ -15,9 +15,9 @@ export function buildMenuTemplate(platform: string): MenuNode[] {
   const template: MenuNode[] = [];
   if (isMac) {
     template.push({
-      label: "OpenReel",
+      label: "Dolly Editor",
       submenu: [
-        { label: "About OpenReel", role: "about" },
+        { label: "About Dolly Editor", role: "about" },
         { label: "Settings…", accelerator: "Cmd+,", actionId: "settings" },
         { label: "Quit", role: "quit", accelerator: "Cmd+Q" },
       ],
@@ -26,8 +26,13 @@ export function buildMenuTemplate(platform: string): MenuNode[] {
   template.push({
     label: "File",
     submenu: [
-      { label: "New Project", accelerator: "CmdOrCtrl+N", actionId: "newProject" },
-      { label: "Open…", accelerator: "CmdOrCtrl+O", actionId: "open" },
+      { label: "New Blank Project", accelerator: "CmdOrCtrl+N", actionId: "newProject" },
+      {
+        label: "Open Dolly Production…",
+        accelerator: "CmdOrCtrl+O",
+        actionId: "openDollyProduction",
+      },
+      { label: "Open Editor Project…", actionId: "open" },
       { label: "Export…", accelerator: "CmdOrCtrl+E", actionId: "export" },
     ],
   });
@@ -67,7 +72,7 @@ export function buildMenuTemplate(platform: string): MenuNode[] {
   template.push({
     label: "Help",
     submenu: [
-      { label: "OpenReel Help" },
+      { label: "Dolly Editor Help" },
       { label: "Open Source Licenses", actionId: "openLicenses" },
     ],
   });
@@ -93,5 +98,5 @@ export function installApplicationMenu(platform: string, onAction: (id: string) 
 }
 
 export function sendMenuAction(win: BrowserWindow | null, id: string): void {
-  if (win) win.webContents.send("openreel:menu:action", id);
+  if (win) win.webContents.send("dolly:menu:action", id);
 }

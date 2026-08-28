@@ -4,11 +4,11 @@ import path from "path";
 import { stripFfmpegPlugin } from "./vite-plugins/strip-ffmpeg";
 import { pruneFontsPlugin } from "./vite-plugins/prune-fonts";
 
-const isDesktop = process.env.OPENREEL_DESKTOP === "1";
+const isDesktop = process.env.DOLLY_DESKTOP === "1";
 
 function desktopHtmlPlugin() {
   return {
-    name: "openreel-desktop-html",
+    name: "dolly-editor-desktop-html",
     transformIndexHtml(html: string) {
       if (!isDesktop) return html;
       let out = html

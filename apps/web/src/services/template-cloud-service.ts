@@ -4,9 +4,9 @@ import type {
   ScriptableTemplate,
 } from "@openreel/core";
 
-import { OPENREEL_CLOUD_URL } from "../config/api-endpoints";
+import { DOLLY_CLOUD_URL } from "../config/api-endpoints";
 
-const CLOUD_API_URL = OPENREEL_CLOUD_URL;
+const CLOUD_API_URL = DOLLY_CLOUD_URL;
 
 export interface CloudTemplate extends TemplateSummary {
   author?: string;

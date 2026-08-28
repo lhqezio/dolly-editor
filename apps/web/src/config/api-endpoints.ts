@@ -5,20 +5,21 @@
  * swapped for different environments or self-hosted instances.
  */
 
-const isDev = import.meta.env.DEV;
+function endpoint(value: string | undefined): string {
+  return value?.trim().replace(/\/$/, "") ?? "";
+}
 
-/** OpenReel cloud services */
-export const OPENREEL_CLOUD_URL = isDev
-  ? "http://localhost:8787"
-  : "https://api.openreel.video";
+/** Dolly-owned services are intentionally unconfigured in a default build. */
+export const DOLLY_CLOUD_URL = endpoint(import.meta.env.VITE_DOLLY_CLOUD_URL);
+export const DOLLY_TTS_URL = endpoint(import.meta.env.VITE_DOLLY_TTS_URL);
+export const DOLLY_TRANSCRIBE_URL = endpoint(
+  import.meta.env.VITE_DOLLY_TRANSCRIBE_URL,
+);
 
-/** OpenReel transcription / TTS service */
-export const OPENREEL_TTS_URL =
-  import.meta.env.VITE_OPENREEL_TTS_URL ||
-  (isDev ? "http://127.0.0.1:18000" : "https://cloud.openreel.video");
-
-/** OpenReel transcription service (GPU) */
-export const OPENREEL_TRANSCRIBE_URL = "https://cloud.openreel.video";
+export function requireConfiguredEndpoint(value: string, label: string): string {
+  if (!value) throw new Error(`${label} is not configured for this Dolly Editor build.`);
+  return value;
+}
 
 /**
  * Third-party API base URLs.

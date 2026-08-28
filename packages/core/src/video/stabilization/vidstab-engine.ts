@@ -22,10 +22,16 @@ type FFmpegInstance = {
   terminate(): void;
 };
 
-const VIDSTAB_CORE_CDN = {
-  mt: "https://mediashares.openreel.video/ffmpeg-vidstab/mt",
-  st: "https://mediashares.openreel.video/ffmpeg-vidstab/st",
-};
+function vidstabBaseUrl(kind: "mt" | "st"): string {
+  const meta = import.meta as ImportMeta & {
+    readonly env?: Record<string, string | undefined>;
+  };
+  const configured = meta.env?.VITE_DOLLY_VIDSTAB_BASE_URL?.trim();
+  if (!configured) {
+    throw new Error("The optional vidstab runtime is not configured for this Dolly Editor build.");
+  }
+  return `${configured.replace(/\/$/, "")}/${kind}`;
+}
 
 export type VidstabProgress = {
   stage: "downloading" | "detecting" | "stabilizing";
@@ -58,7 +64,7 @@ export class VidstabEngine {
       const useMultiThread =
         typeof crossOriginIsolated !== "undefined" && crossOriginIsolated;
 
-      const baseURL = useMultiThread ? VIDSTAB_CORE_CDN.mt : VIDSTAB_CORE_CDN.st;
+      const baseURL = vidstabBaseUrl(useMultiThread ? "mt" : "st");
 
       if (useMultiThread) {
         const [coreURL, wasmURL, workerURL] = await Promise.all([

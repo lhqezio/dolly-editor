@@ -413,9 +413,9 @@ const DEFAULT_SHORTCUTS: ShortcutDefinition[] = [
 
 const PRESETS: ShortcutPreset[] = [
   {
-    id: "openreel",
-    name: "OpenReel Default",
-    description: "Default OpenReel shortcuts",
+    id: "dolly-editor",
+    name: "Dolly Editor Default",
+    description: "Default Dolly Editor shortcuts",
     shortcuts: {},
   },
   {

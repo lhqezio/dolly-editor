@@ -170,8 +170,50 @@ export type OpenReelUpdaterStatus =
   | { state: "downloaded"; version: string }
   | { state: "error"; message: string };
 
+export interface DollyProductionAssetSummary {
+  id: string;
+  role: "live_cut" | "source";
+  sourceId: string | null;
+  label: string;
+  relativePath: string;
+  absolutePath: string;
+  container: string;
+  videoCodec: string;
+  audioCodec: string | null;
+  partial: boolean;
+  expectedBytes: number | null;
+  actualBytes: number;
+}
+
+export interface DollyProductionSummary {
+  packagePath: string;
+  project: {
+    id: string;
+    title: string;
+    variant: string;
+    revision: number;
+  };
+  takes: Array<{
+    id: string;
+    sessionId: string;
+    recordingSetId: string;
+    ordinal: number;
+    startedAt: string;
+    endedAt: string | null;
+    markedForRetake: boolean;
+    assets: DollyProductionAssetSummary[];
+  }>;
+}
+
 declare global {
   interface Window {
+    dolly?: {
+      production: {
+        choose(): Promise<string | null>;
+        inspect(path: string): Promise<DollyProductionSummary>;
+        onOpen(handler: (path: string) => void): () => void;
+      };
+    };
     openreel?: {
       platform: "desktop";
       publicOrigin: string;

@@ -13,7 +13,7 @@ import {
   CAPTION_ANIMATION_STYLES,
   getAnimationStyleDisplayName,
 } from "@openreel/core";
-import { OPENREEL_TRANSCRIBE_URL } from "../../config/api-endpoints";
+import { DOLLY_TRANSCRIBE_URL } from "../../config/api-endpoints";
 import { mergeEditingTemplateControlValues } from "./panels/EditingTemplateControls";
 import {
   getAudioBridgeEffects,
@@ -589,7 +589,7 @@ export const InspectorPanel: React.FC = () => {
 
     try {
       const transcriptionService = initializeTranscriptionService({
-        apiEndpoint: `${OPENREEL_TRANSCRIBE_URL}/transcribe`,
+        apiEndpoint: `${DOLLY_TRANSCRIBE_URL}/transcribe`,
         targetLanguage: targetLanguage !== "none" ? targetLanguage : undefined,
       });
 

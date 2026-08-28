@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, session, shell } from "electron";
 import path from "node:path";
 import { z } from "zod";
 import { registerAppSchemePrivileges, handleAppScheme, APP_INDEX } from "./protocol";
@@ -58,6 +58,12 @@ import {
 import { fetchUrl } from "./ipc/fetch-url";
 import { probeRiggingBackend, rigHumanoidModel } from "./sidecar/rigging-backend";
 import { disposeAuroraClient } from "./aurora/client";
+import { inspectDollyProduction, isDollyProductionPath } from "./dolly-production";
+import {
+  assertRemoteServicesEnabled,
+  installRendererNetworkPolicy,
+  isRemoteUrl,
+} from "./network-policy";
 import {
   saveDialogArgsSchema,
   openDialogArgsSchema,
@@ -86,6 +92,8 @@ import {
   gpuJobIdArgsSchema,
   gpuArtifactArgsSchema,
   windowControlArgsSchema,
+  dollyProductionPathArgsSchema,
+  dollyProductionSummarySchema,
 } from "../shared/ipc-contract";
 import type {
   AuroraPreviewSessionStartArgs,
@@ -94,9 +102,10 @@ import type {
 } from "../shared/ipc-contract";
 
 registerAppSchemePrivileges();
+app.setName("Dolly Editor");
 
-// Register crash/error reporting as early as possible so main-process faults and
-// process-gone events during startup are captured (POST to the cloud worker).
+// Capture errors locally. Uploading remains disabled unless a Dolly-owned HTTPS
+// endpoint is explicitly supplied through DOLLY_CRASH_ENDPOINT.
 initCrashReporter();
 
 // Drop regenerable GPU/shader/code caches when the app version changes — before
@@ -112,23 +121,56 @@ if (!hasSingleInstanceLock) {
   app.quit();
 }
 
-const BROKER_BASE_URL =
-  process.env.OPENREEL_AUTH_BROKER_BASE_URL ?? "https://api.openreel.video";
-const GPU_BASE_URL = process.env.OPENREEL_GPU_BASE_URL ?? "https://ai.openreel.video";
-const GPU_BUNDLE_ID = "com.openreel.video";
+const pendingProductionPaths = new Set<string>();
+
+function dispatchPendingProductionPaths(win: BrowserWindow): void {
+  if (win.isDestroyed() || win.webContents.isLoadingMainFrame()) return;
+  for (const productionPath of pendingProductionPaths) {
+    win.webContents.send(CHANNELS.dollyProductionOpenEvent, productionPath);
+  }
+  pendingProductionPaths.clear();
+}
+
+function queueProductionPath(candidate: string): void {
+  if (!isDollyProductionPath(candidate)) return;
+  pendingProductionPaths.add(path.resolve(candidate));
+  const [win] = BrowserWindow.getAllWindows();
+  if (win) dispatchPendingProductionPaths(win);
+}
+
+for (const argument of process.argv) queueProductionPath(argument);
+
+app.on("open-file", (event, filePath) => {
+  if (!isDollyProductionPath(filePath)) return;
+  event.preventDefault();
+  queueProductionPath(filePath);
+});
+
+const GPU_BUNDLE_ID = "com.dolly.editor";
+
+function configuredRemoteUrl(name: "DOLLY_AUTH_BROKER_BASE_URL" | "DOLLY_GPU_BASE_URL"): string {
+  assertRemoteServicesEnabled();
+  const raw = process.env[name]?.trim();
+  if (!raw) throw new Error(`${name} must be configured before remote GPU services can be used.`);
+  const parsed = new URL(raw);
+  if (parsed.protocol !== "https:") throw new Error(`${name} must use HTTPS.`);
+  return parsed.toString().replace(/\/$/, "");
+}
 
 let gpuClient: GpuJobClient | null = null;
 async function getGpuClient(): Promise<GpuJobClient> {
   if (gpuClient) return gpuClient;
+  const brokerBaseUrl = configuredRemoteUrl("DOLLY_AUTH_BROKER_BASE_URL");
+  const gpuBaseUrl = configuredRemoteUrl("DOLLY_GPU_BASE_URL");
   const instanceId = await getOrCreateInstanceId();
   const tokenProvider = new GpuTokenProvider({
-    brokerBaseUrl: BROKER_BASE_URL,
+    brokerBaseUrl,
     bundleId: GPU_BUNDLE_ID,
     instanceId,
   });
   gpuClient = new GpuJobClient({
-    gpuBaseUrl: GPU_BASE_URL,
-    brokerBaseUrl: BROKER_BASE_URL,
+    gpuBaseUrl,
+    brokerBaseUrl,
     bundleId: GPU_BUNDLE_ID,
     tokenProvider,
     tempFilePath: (ext: string) => tempFilePath({ ext }),
@@ -142,7 +184,7 @@ function rendererRoot(): string {
     : path.join(__dirname, "../../../web/dist");
 }
 
-function createWindow(): void {
+function createWindow(): BrowserWindow {
   const isMac = process.platform === "darwin";
   const win = new BrowserWindow({
     width: 1440,
@@ -166,12 +208,28 @@ function createWindow(): void {
   });
   attachUnsavedGuard(win);
   installNavigationGuard(win, APP_INDEX);
+  win.webContents.on("did-finish-load", () => dispatchPendingProductionPaths(win));
   win.loadURL(APP_INDEX);
+  return win;
 }
 
 app.whenReady().then(() => {
   if (!hasSingleInstanceLock) return;
+  app.setAppUserModelId("com.dolly.editor");
+  installRendererNetworkPolicy(session.defaultSession);
   handleAppScheme(rendererRoot());
+  handle(CHANNELS.dollyProductionChoose, z.undefined(), async () => {
+    const result = await dialog.showOpenDialog({
+      title: "Open Dolly Production",
+      buttonLabel: "Open Production",
+      properties: ["openFile", "openDirectory"],
+      filters: [{ name: "Dolly Production", extensions: ["dollyproduction"] }],
+    });
+    return result.canceled ? null : (result.filePaths[0] ?? null);
+  });
+  handle(CHANNELS.dollyProductionInspect, dollyProductionPathArgsSchema, async ({ path }) =>
+    dollyProductionSummarySchema.parse(await inspectDollyProduction(path)),
+  );
   handle(CHANNELS.probeHardware, z.undefined(), () => collectHardwareInfo());
   handle(CHANNELS.fsShowSaveDialog, saveDialogArgsSchema, showSaveDialog);
   handle(CHANNELS.fsShowOpenDialog, openDialogArgsSchema, showOpenDialog);
@@ -200,7 +258,10 @@ app.whenReady().then(() => {
   handle(CHANNELS.mediaTranscode, transcodeArgsSchema, transcode);
   handle(CHANNELS.mediaExtractAudioWav, extractAudioArgsSchema, extractAudioWav);
   handle(CHANNELS.mediaProbeAudioStreams, probeAudioArgsSchema, probeAudioStreams);
-  handle(CHANNELS.mediaFetchUrl, fetchUrlArgsSchema, fetchUrl);
+  handle(CHANNELS.mediaFetchUrl, fetchUrlArgsSchema, async (args) => {
+    assertRemoteServicesEnabled();
+    return fetchUrl(args);
+  });
   handle(CHANNELS.auroraRenderPreview, auroraRenderPreviewArgsSchema, async (args) =>
     auroraRenderPreviewResultSchema.parse(
       await renderAuroraPreview(args as AuroraRenderPreviewArgs),
@@ -237,15 +298,19 @@ app.whenReady().then(() => {
   handle(CHANNELS.riggingProbeBackend, z.undefined(), async () =>
     riggingBackendProbeSchema.parse(await probeRiggingBackend()),
   );
-  handle(CHANNELS.riggingRigHumanoidModel, rigHumanoidModelArgsSchema, async (args) =>
-    rigHumanoidModelResultSchema.parse(await rigHumanoidModel(args)),
-  );
+  handle(CHANNELS.riggingRigHumanoidModel, rigHumanoidModelArgsSchema, async (args) => {
+    if (isRemoteUrl(args.modelUrl)) assertRemoteServicesEnabled();
+    return rigHumanoidModelResultSchema.parse(await rigHumanoidModel(args));
+  });
   handle(CHANNELS.keychainGet, z.object({ id: z.string() }), ({ id }) => getKeyStore().get(id));
   handle(CHANNELS.keychainSet, z.object({ id: z.string(), value: z.string() }), ({ id, value }) =>
     getKeyStore().set(id, value),
   );
   handle(CHANNELS.keychainDelete, z.object({ id: z.string() }), ({ id }) => getKeyStore().delete(id));
-  handle(CHANNELS.cloudFetch, cloudFetchArgsSchema, cloudFetch);
+  handle(CHANNELS.cloudFetch, cloudFetchArgsSchema, async (args) => {
+    assertRemoteServicesEnabled();
+    return cloudFetch(args);
+  });
   handle(CHANNELS.gpuUploadMedia, gpuUploadMediaArgsSchema, async (args) =>
     (await getGpuClient()).uploadMedia(args),
   );
@@ -313,13 +378,15 @@ app.whenReady().then(() => {
   handle(CHANNELS.mcpTestConnection, z.undefined(), () => testMcpConnection());
   createWindow();
   initAutoUpdater();
-  startMcpServer().catch((error) =>
-    reportError({
-      type: "mcp-start-failed",
-      source: "main",
-      message: error instanceof Error ? error.message : String(error),
-    }),
-  );
+  if (process.env.DOLLY_ENABLE_MCP === "1") {
+    startMcpServer().catch((error) =>
+      reportError({
+        type: "mcp-start-failed",
+        source: "main",
+        message: error instanceof Error ? error.message : String(error),
+      }),
+    );
+  }
   installApplicationMenu(process.platform, (id) => {
     if (id === "openLicenses") {
       const dir = app.isPackaged
@@ -337,7 +404,8 @@ app.whenReady().then(() => {
 
 // A second launch (blocked by the single-instance lock) surfaces the running
 // window rather than starting a duplicate process.
-app.on("second-instance", () => {
+app.on("second-instance", (_event, argv) => {
+  for (const argument of argv) queueProductionPath(argument);
   const [win] = BrowserWindow.getAllWindows();
   if (!win) return;
   if (win.isMinimized()) win.restore();

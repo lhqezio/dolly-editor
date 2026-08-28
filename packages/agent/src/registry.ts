@@ -11301,7 +11301,7 @@ const TOOLS: RegisteredTool[] = [
   readTool(
     "list_creation_assets",
     "List creation assets",
-    "Compact list of persisted OpenReel creation assets/recipes generated or edited by agents.",
+    "Compact list of persisted Dolly Editor creation assets/recipes generated or edited by agents.",
     obj({}),
     (_a, h) => {
       const state = creationState(h);
@@ -16032,7 +16032,7 @@ const TOOLS: RegisteredTool[] = [
     domain: "motion",
     title: "Create agent-native 3D creation scene",
     description:
-      "Create a semantic OpenReel creation scene and a renderable Motion Creator scene3d composition in one call. Use this for arbitrary agent-built 3D worlds, product stages, environment layouts, UI-in-3D mockups, props, labels, and cinematic setups that must remain editable. `objects` uses the same fields as add_motion_3d_scene plus optional key, objectId, assetId, assetKind, materialId, materialModel, tags, and parentKey. insertIntoEditor defaults to false so the scene stays in Motion Creator; set it true ONLY when the user explicitly wants the rendered scene placed on the main video-editor timeline. Returns semantic object ids and render object ids for follow-up set_creation_object_transform, set_creation_object_material, animate_creation_object, and set_creation_camera calls.",
+      "Create a semantic Dolly Editor creation scene and a renderable Motion Creator scene3d composition in one call. Use this for arbitrary agent-built 3D worlds, product stages, environment layouts, UI-in-3D mockups, props, labels, and cinematic setups that must remain editable. `objects` uses the same fields as add_motion_3d_scene plus optional key, objectId, assetId, assetKind, materialId, materialModel, tags, and parentKey. insertIntoEditor defaults to false so the scene stays in Motion Creator; set it true ONLY when the user explicitly wants the rendered scene placed on the main video-editor timeline. Returns semantic object ids and render object ids for follow-up set_creation_object_transform, set_creation_object_material, animate_creation_object, and set_creation_camera calls.",
     inputSchema: obj({
       sceneId: str,
       compositionId: str,
@@ -16426,7 +16426,7 @@ const TOOLS: RegisteredTool[] = [
     domain: "motion",
     title: "Sync creation scene to Motion",
     description:
-      "Create, repair, or refresh the Motion Creator scene3d composition/layer for a persisted semantic OpenReel creation scene. Use this when a creation scene exists but is not rendering, after project import/load recovery, after stale binding issues, or when agents need to regenerate the native scene3d layer from editable creation assets/objects/cameras/lights. Reuses an existing motion-scene3d render binding unless forceNew=true, and can insert the synced composition into the editor timeline.",
+      "Create, repair, or refresh the Motion Creator scene3d composition/layer for a persisted semantic Dolly Editor creation scene. Use this when a creation scene exists but is not rendering, after project import/load recovery, after stale binding issues, or when agents need to regenerate the native scene3d layer from editable creation assets/objects/cameras/lights. Reuses an existing motion-scene3d render binding unless forceNew=true, and can insert the synced composition into the editor timeline.",
     inputSchema: obj({
       sceneId: str,
       compositionId: str,
@@ -16641,7 +16641,7 @@ const TOOLS: RegisteredTool[] = [
     domain: "motion",
     title: "Add object to creation scene",
     description:
-      "Append one editable semantic object to an existing OpenReel creation scene and sync the bound Motion Creator scene3d layer when a render binding exists. Uses the same object fields as create_creation_3d_scene/add_motion_3d_scene plus optional key, objectId, renderObjectId, assetId, assetKind, materialId, materialModel, tags, parentId, and parentKey. Returns the creation object id and render object id for set_creation_object_transform, set_creation_object_material, and animate_creation_object.",
+      "Append one editable semantic object to an existing Dolly Editor creation scene and sync the bound Motion Creator scene3d layer when a render binding exists. Uses the same object fields as create_creation_3d_scene/add_motion_3d_scene plus optional key, objectId, renderObjectId, assetId, assetKind, materialId, materialModel, tags, parentId, and parentKey. Returns the creation object id and render object id for set_creation_object_transform, set_creation_object_material, and animate_creation_object.",
     inputSchema: obj({
       sceneId: str,
       key: str,
@@ -23767,7 +23767,7 @@ const TOOLS: RegisteredTool[] = [
     domain: "motion",
     title: "Render creation preview",
     description:
-      "Render a still preview image for a semantic OpenReel creation scene by resolving its bound Motion Creator scene3d composition/layer. Use this after create_creation_3d_scene, sync_creation_scene_to_motion, or product cinematic creation to visually inspect agent-native creation work. If the binding/composition/layer is missing, call sync_creation_scene_to_motion first.",
+      "Render a still preview image for a semantic Dolly Editor creation scene by resolving its bound Motion Creator scene3d composition/layer. Use this after create_creation_3d_scene, sync_creation_scene_to_motion, or product cinematic creation to visually inspect agent-native creation work. If the binding/composition/layer is missing, call sync_creation_scene_to_motion first.",
     inputSchema: obj({
       sceneId: str,
       compositionId: str,
@@ -31912,7 +31912,7 @@ export function toCapabilityDoc(): string {
     arr.push(t);
     byDomain.set(t.domain, arr);
   }
-  let out = "# OpenReel Agent Tools\n";
+  let out = "# Dolly Editor Agent Tools\n";
   for (const [domain, tools] of byDomain) {
     out += `\n## ${domain}\n`;
     for (const t of tools) {

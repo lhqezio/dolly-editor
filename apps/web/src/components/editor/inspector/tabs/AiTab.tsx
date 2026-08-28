@@ -82,7 +82,7 @@ export const AiTab: React.FC<AiTabProps> = ({
   onCaptionWordsPerLineChange,
 }) => {
   const gpuClipMedia = asGpuClipMedia(clipType);
-  // On desktop the local transcription endpoint (cloud.openreel.video) is
+  // On desktop the configured transcription endpoint is
   // CORS-blocked from app://openreel, so generation is done via the GPU
   // "Auto Captions" tile in Cloud GPU Tools instead.
   const isDesktop = isDesktopGpuAvailable();

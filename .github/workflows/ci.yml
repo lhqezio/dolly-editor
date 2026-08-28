@@ -1,4 +1,4 @@
-name: CI
+name: Dolly Editor CI
 
 on:
   push:

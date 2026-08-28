@@ -5,6 +5,11 @@ import type {
 } from "../../../../packages/core/src/creation/index";
 
 export { CHANNELS } from "./channels";
+export {
+  dollyProductionPathArgsSchema,
+  dollyProductionSummarySchema,
+} from "./dolly-production";
+export type { DollyProductionSummary } from "./dolly-production";
 
 export const hardwareInfoSchema = z.object({
   cpu: z.object({

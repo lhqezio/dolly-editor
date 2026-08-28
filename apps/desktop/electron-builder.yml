@@ -1,8 +1,6 @@
-appId: video.openreel.desktop
-productName: OpenReel
-# Predictable, space-free, arch-suffixed names → clean R2 URLs + a simple
-# manifest (e.g. OpenReel-1.2.3-arm64.dmg, OpenReel-1.2.3-x64.exe).
-artifactName: ${productName}-${version}-${arch}.${ext}
+appId: com.dolly.editor
+productName: Dolly Editor
+artifactName: Dolly-Editor-${version}-${arch}.${ext}
 asar: true
 # The MCP stdio shim must be a real on-disk file so external clients (Claude
 # Desktop / Cursor / Cline) can spawn it with `node`; unpack it from the asar.
@@ -10,13 +8,15 @@ asarUnpack:
   - dist/mcp-shim/**
 directories:
   output: release
-# Update feed for electron-updater. Builds embed app-update.yml pointing at the
-# R2-backed download subdomain and generate latest*.yml + blockmaps; the release
-# CI uploads everything to R2 (the generic provider does not upload itself).
-publish:
-  provider: generic
-  url: https://dl.openreel.video
-  channel: latest
+# Updates remain disabled until a Dolly-owned, signed feed is configured at
+# runtime with DOLLY_ENABLE_AUTO_UPDATE=1 and DOLLY_UPDATE_URL.
+publish: null
+fileAssociations:
+  - ext: dollyproduction
+    name: Dolly Production
+    description: Dolly Studio production package
+    role: Editor
+    isPackage: true
 files:
   - dist/**/*
   - "!**/*.map"
@@ -54,16 +54,6 @@ mac:
   gatekeeperAssess: false
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.plist
-  # Sign downloadable (non-App-Store) builds with the Developer ID Application
-  # cert present in this team's keychain. `pnpm pack` (--dir) skips signing.
-  # electron-builder adds the "Developer ID Application:" prefix itself — supply
-  # only the common name (name + Team ID) or it errors on the duplicate prefix.
-  identity: "Augustus Otu (864H636QW4)"
-  # Notarization runs on `pnpm dist`. teamId is set here; credentials come from
-  # env at build time: APPLE_ID + APPLE_APP_SPECIFIC_PASSWORD (or APPLE_API_KEY +
-  # APPLE_API_KEY_ID + APPLE_API_ISSUER). See apps/desktop/DISTRIBUTION.md.
-  notarize:
-    teamId: "864H636QW4"
 win:
   icon: build/icon.png
   target:
