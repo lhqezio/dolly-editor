@@ -1,15 +1,13 @@
-name = "openreel"
+name = "dolly-editor"
 compatibility_date = "2024-01-01"
 pages_build_output_dir = "dist"
 
-# Cloudflare Pages configuration for OpenReel video editor
+# Cloudflare Pages configuration retained for local compatibility testing.
+# Deployment commands are intentionally absent from the Dolly fork.
 # This app requires special headers for SharedArrayBuffer (used by FFmpeg.wasm)
-# Custom domains:
-# - app.openreel.video opens the standard video editor flow
-# - motion.openreel.video opens the Motion Creator surface by hostname detection
 
 [env.production]
-name = "openreel"
+name = "dolly-editor"
 
 [env.preview]
-name = "openreel-preview"
+name = "dolly-editor-preview"

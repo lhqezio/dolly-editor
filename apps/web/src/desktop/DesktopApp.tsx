@@ -16,6 +16,8 @@ import { createExportJobRunner } from "../services/agent/export-job-runner";
 import { useGpuJobPoller } from "../hooks/useGpuJobPoller";
 import { useUIStore } from "../stores/ui-store";
 import { useSettingsStore } from "../stores/settings-store";
+import { useDollyProductionStore } from "../stores/dolly-production-store";
+import { openDollyProduction } from "../services/dolly-production";
 import { SettingsDialog } from "../components/editor/settings/SettingsDialog";
 import { ToolcraftButton as Button } from "@openreel/ui";
 import { Settings } from "@/icons/lucide-compat";
@@ -32,6 +34,9 @@ export function DesktopApp(): JSX.Element {
   const hasProject = useProjectStore((state) => state.hasOpenProject);
   const desktopPage = useUIStore((state) => state.desktopPage);
   const isVideoEditing = desktopPage !== "motion";
+  const activeProduction = useDollyProductionStore((state) => state.activeProduction);
+  const productionAssetCount =
+    activeProduction?.takes.reduce((count, take) => count + take.assets.length, 0) ?? 0;
 
   useGpuJobPoller();
 
@@ -54,10 +59,25 @@ export function DesktopApp(): JSX.Element {
         case "export":
           window.dispatchEvent(new CustomEvent(`openreel:menu:${id}`));
           break;
+        case "openDollyProduction":
+          void openDollyProduction().catch((error) =>
+            console.error("[DollyProduction] open failed:", error),
+          );
+          break;
         case "settings":
           useSettingsStore.getState().openSettings();
           break;
       }
+    });
+  }, []);
+
+  useEffect(() => {
+    const production = window.dolly?.production;
+    if (!production) return;
+    return production.onOpen((productionPath) => {
+      void openDollyProduction(productionPath).catch((error) =>
+        console.error("[DollyProduction] OS open failed:", error),
+      );
     });
   }, []);
 
@@ -104,6 +124,15 @@ export function DesktopApp(): JSX.Element {
           className="mr-2"
         />
       </DesktopTitleBar>
+      {activeProduction ? (
+        <div className="flex h-8 shrink-0 items-center justify-between border-b border-border bg-bg-2 px-3 text-xs text-fg-2">
+          <span className="truncate">
+            <strong className="text-fg">{activeProduction.project.title}</strong>
+            {` · ${activeProduction.takes.length} take${activeProduction.takes.length === 1 ? "" : "s"} · ${productionAssetCount} source file${productionAssetCount === 1 ? "" : "s"}`}
+          </span>
+          <span className="ml-3 shrink-0 text-accent">Dolly Production connected</span>
+        </div>
+      ) : null}
       <div className="min-h-0 flex-1">
         <ErrorBoundary
           onError={(error, info) =>

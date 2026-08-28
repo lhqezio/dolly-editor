@@ -1,21 +1,20 @@
 {
   "name": "@openreel/desktop",
   "private": true,
-  "version": "1.0.0-alpha.10",
+  "version": "0.1.0-alpha.1",
   "type": "commonjs",
   "main": "dist/main/index.js",
   "bin": {
-    "openreel-mcp": "dist/mcp-shim/index.js"
+    "dolly-editor-mcp": "dist/mcp-shim/index.js"
   },
-  "homepage": "https://openreel.video",
+  "homepage": "https://github.com/lhqezio/dolly-editor",
   "author": {
-    "name": "OpenReel",
-    "email": "support@openreel.video"
+    "name": "Dolly contributors"
   },
-  "description": "OpenReel — open-source professional video editor",
+  "description": "Dolly Editor — post-production companion for Dolly Studio",
   "scripts": {
     "build:main": "node scripts/prepare-aurora-native.mjs && tsup",
-    "build:renderer": "OPENREEL_DESKTOP=1 pnpm --filter @openreel/web build",
+    "build:renderer": "DOLLY_DESKTOP=1 pnpm --filter @openreel/web build",
     "build": "pnpm run build:renderer && pnpm run build:main",
     "predev": "pnpm run build:renderer",
     "dev": "tsup --watch --onSuccess \"electron .\"",

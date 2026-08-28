@@ -5,13 +5,17 @@
 //
 // Usage: node scripts/build-manifest.mjs <artifactsDir> <outFile>
 //   <artifactsDir> is searched recursively for the installers; filenames follow
-//   electron-builder's artifactName: OpenReel-<version>-<arch>.<ext>.
+//   electron-builder's artifactName: Dolly-Editor-<version>-<arch>.<ext>.
 
 import { readdirSync, statSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const BASE_URL = "https://dl.openreel.video";
+const BASE_URL = process.env.DOLLY_DOWNLOAD_BASE_URL?.replace(/\/$/, "");
+if (!BASE_URL) {
+  console.error("DOLLY_DOWNLOAD_BASE_URL must be set to a Dolly-owned HTTPS origin.");
+  process.exit(1);
+}
 
 const [, , artifactsDir, outFile] = process.argv;
 if (!artifactsDir || !outFile) {
@@ -36,7 +40,7 @@ function walk(dir) {
 }
 
 const files = walk(artifactsDir).filter((f) =>
-  path.basename(f).startsWith(`OpenReel-${version}-`),
+  path.basename(f).startsWith(`Dolly-Editor-${version}-`),
 );
 
 function find(predicate) {

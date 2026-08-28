@@ -8,11 +8,11 @@ import {
   type WhisperModelKey,
 } from "./whisper-models";
 
-const MODEL_HOST = "https://media.openreel.video/models/";
+const MODEL_HOST = (import.meta.env.VITE_DOLLY_WHISPER_MODEL_HOST as string | undefined)?.trim();
 
 env.allowLocalModels = false;
-env.allowRemoteModels = true;
-env.remoteHost = MODEL_HOST;
+env.allowRemoteModels = Boolean(MODEL_HOST);
+if (MODEL_HOST) env.remoteHost = MODEL_HOST;
 env.remotePathTemplate = "{model}/resolve/{revision}/";
 env.useBrowserCache = true;
 
@@ -64,6 +64,9 @@ async function createWhisperModel(
   requestId: string,
   modelKey: WhisperModelKey,
 ): Promise<LoadedWhisperModel> {
+  if (!MODEL_HOST) {
+    throw new Error("Whisper models are not configured for this Dolly Editor build.");
+  }
   const modelId = WHISPER_MODELS[modelKey].id;
   const canUseWebGPU = modelKey === "accurate" && "gpu" in navigator;
 

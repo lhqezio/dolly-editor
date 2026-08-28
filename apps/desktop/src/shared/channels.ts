@@ -1,4 +1,7 @@
 export const CHANNELS = {
+  dollyProductionChoose: "dolly:production:choose",
+  dollyProductionInspect: "dolly:production:inspect",
+  dollyProductionOpenEvent: "dolly:production:open",
   probeHardware: "openreel:probeHardware",
   fsShowSaveDialog: "openreel:fs:showSaveDialog",
   fsShowOpenDialog: "openreel:fs:showOpenDialog",

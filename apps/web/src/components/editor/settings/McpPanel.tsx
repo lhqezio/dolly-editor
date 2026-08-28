@@ -108,8 +108,8 @@ export const McpPanel: React.FC = () => {
           Desktop only
         </Text>
         <Text type="supporting" color="secondary" className="mt-1 max-w-sm text-xs">
-          The MCP server runs inside the OpenReel desktop app, letting external AI
-          clients (Claude Desktop, Cursor, Cline) edit your project. Open OpenReel
+          The MCP server runs inside Dolly Editor, letting external AI clients
+          (Claude Desktop, Cursor, Cline) edit your project. Open Dolly Editor
           on desktop to configure it.
         </Text>
       </div>

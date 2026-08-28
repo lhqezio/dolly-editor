@@ -1,14 +1,15 @@
 import type { JSX } from "react";
 import { useState, useEffect, useCallback } from "react";
 import { ToolcraftBadge } from "@openreel/ui";
+import { ToolcraftButton as Button } from "@openreel/ui";
 import { ToolcraftCard as Card } from "@openreel/ui";
 import { ToolcraftClickableCard as ClickableCard } from "@openreel/ui";
 import { ToolcraftHeading as Heading } from "@openreel/ui";
 import { ToolcraftSelectableCard as SelectableCard } from "@openreel/ui";
 import { ToolcraftText as Text } from "@openreel/ui";
-import { Box, Smartphone, Monitor, Square, Film } from "@/icons/lucide-compat";
+import { Box, Smartphone, Monitor, Square, Film, FolderOpen } from "@/icons/lucide-compat";
 
-import { OpenReelMark } from "../brand/OpenReelMark";
+import { DollyMark } from "../brand/DollyMark";
 import { Icon } from "@/icons/Icon";
 import {
   DESKTOP_FORMATS,
@@ -20,6 +21,7 @@ import {
   type RecentEntry,
 } from "./desktop-project-actions";
 import { useUIStore } from "../../stores/ui-store";
+import { openDollyProduction } from "../../services/dolly-production";
 
 const FORMAT_ICONS: Record<string, React.ElementType> = {
   vertical: Smartphone,
@@ -47,6 +49,8 @@ export function DesktopStartScreen(): JSX.Element {
   const [loadingRecents, setLoadingRecents] = useState<boolean>(true);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [projectMode, setProjectMode] = useState<ProjectMode>("edit");
+  const [openingProduction, setOpeningProduction] = useState(false);
+  const [productionError, setProductionError] = useState<string | null>(null);
   const setDesktopPage = useUIStore((state) => state.setDesktopPage);
 
   useEffect(() => {
@@ -89,12 +93,54 @@ export function DesktopStartScreen(): JSX.Element {
 
   const formatModeLabel = projectMode === "motion" ? "Motion Creator" : "Video Editor";
 
+  const handleOpenProduction = useCallback(async () => {
+    setOpeningProduction(true);
+    setProductionError(null);
+    try {
+      await openDollyProduction();
+    } catch (error) {
+      setProductionError(error instanceof Error ? error.message : "The Production could not be opened.");
+    } finally {
+      setOpeningProduction(false);
+    }
+  }, []);
+
   return (
     <div className="h-full overflow-y-auto bg-bg text-fg">
       <div className="mx-auto flex max-w-4xl flex-col gap-10 px-8 py-12">
         <section>
+          <Card padding={5} className="border-accent/40 bg-accent-soft/20">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-accent text-accent-fg">
+                  <FolderOpen size={22} aria-hidden />
+                </span>
+                <span>
+                  <Heading level={2}>Continue from Dolly Studio</Heading>
+                  <Text type="supporting" display="block" className="mt-1 max-w-xl">
+                    Open a validated .dollyproduction package. Studio recordings remain read-only.
+                  </Text>
+                </span>
+              </div>
+              <Button
+                label={openingProduction ? "Opening…" : "Open Dolly Production"}
+                variant="primary"
+                size="md"
+                isDisabled={openingProduction}
+                onClick={() => void handleOpenProduction()}
+              />
+            </div>
+            {productionError ? (
+              <Text type="supporting" display="block" className="mt-3 text-status-error">
+                {productionError}
+              </Text>
+            ) : null}
+          </Card>
+        </section>
+
+        <section>
           <div className="flex items-center gap-3">
-            <OpenReelMark size={28} className="text-accent" />
+            <DollyMark size={28} className="rounded-md" />
             <Heading level={1}>New Project</Heading>
           </div>
           <Text type="supporting" display="block" className="mt-1">

@@ -48,6 +48,7 @@ function parseArgs(argv: string[]): CliArgs {
 
 function resolveApiKey(provider: LlmProvider): string {
   return (
+    process.env.DOLLY_API_KEY ??
     process.env.OPENREEL_API_KEY ??
     (provider === "anthropic"
       ? process.env.ANTHROPIC_API_KEY
@@ -74,7 +75,7 @@ Options:
   -o, --out <path>       Output path (default: edit in place)
       --dry-run          Plan without applying mutations
 
-API key (never stored): OPENREEL_API_KEY, or ANTHROPIC_API_KEY / OPENAI_API_KEY.`;
+API key (never stored): DOLLY_API_KEY, or ANTHROPIC_API_KEY / OPENAI_API_KEY.`;
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
@@ -85,7 +86,7 @@ async function main(): Promise<void> {
   const apiKey = resolveApiKey(args.provider);
   if (!apiKey) {
     process.stderr.write(
-      `No API key found. Set OPENREEL_API_KEY (or ${args.provider === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY"}).\n`,
+      `No API key found. Set DOLLY_API_KEY (or ${args.provider === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY"}).\n`,
     );
     process.exit(1);
   }

@@ -12,7 +12,7 @@ import {
   initializeTranscriptionService,
   type TranscriptWord,
 } from "@openreel/core";
-import { OPENREEL_TRANSCRIBE_URL } from "../../../config/api-endpoints";
+import { DOLLY_TRANSCRIBE_URL } from "../../../config/api-endpoints";
 import {
   extractHighlights,
   type HighlightResult,
@@ -67,7 +67,7 @@ export const HighlightExtractorPanel: React.FC<HighlightExtractorPanelProps> = (
       setProgress(5);
 
       const transcriptionService = getTranscriptionService() || initializeTranscriptionService({
-        apiEndpoint: `${OPENREEL_TRANSCRIBE_URL}/transcribe`,
+        apiEndpoint: `${DOLLY_TRANSCRIBE_URL}/transcribe`,
       });
       const subtitles = await transcriptionService.transcribeClip(
         clip,

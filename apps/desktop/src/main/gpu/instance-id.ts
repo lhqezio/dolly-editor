@@ -15,7 +15,7 @@ export async function getOrCreateInstanceId(): Promise<string> {
     return id;
   } catch {
     const { app } = require("electron") as typeof import("electron");
-    const file = path.join(app.getPath("userData"), "openreel-gpu-instance.txt");
+    const file = path.join(app.getPath("userData"), "dolly-editor-gpu-instance.txt");
     try {
       const fromFile = (await fs.readFile(file, "utf8")).trim();
       if (fromFile) return fromFile;

@@ -28,7 +28,7 @@ const DEFAULT_PREFERENCES: HighlightPreferences = {
 
 type ProgressCallback = (phase: string, progress: number, message: string) => void;
 
-const API_BASE = import.meta.env.VITE_CLOUD_API_URL || "https://api.openreel.video";
+const API_BASE = (import.meta.env.VITE_DOLLY_CLOUD_URL as string | undefined)?.replace(/\/$/, "");
 
 export async function extractHighlights(
   audioBuffer: AudioBuffer,
@@ -36,6 +36,9 @@ export async function extractHighlights(
   preferences: Partial<HighlightPreferences> = {},
   onProgress?: ProgressCallback,
 ): Promise<HighlightResult[]> {
+  if (!API_BASE) {
+    throw new Error("Dolly highlight services are not configured for this build.");
+  }
   const prefs = { ...DEFAULT_PREFERENCES, ...preferences };
 
   onProgress?.("analyze", 10, "Analyzing audio energy...");

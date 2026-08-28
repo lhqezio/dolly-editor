@@ -1,7 +1,7 @@
 import type { AiCloudJobCreated, AiCloudJobStatusResponse } from "@openreel/core";
 
-const BUNDLE_ID = "com.openreel.video";
-const INSTANCE_ID_STORAGE_KEY = "openreel.gpu.instanceId";
+const BUNDLE_ID = "com.dolly.editor";
+const INSTANCE_ID_STORAGE_KEY = "dolly.editor.gpu.instanceId";
 const REFRESH_LEEWAY_SECONDS = 60;
 
 function trimTrailingSlash(value: string): string {
@@ -9,13 +9,15 @@ function trimTrailingSlash(value: string): string {
 }
 
 function brokerBaseUrl(): string {
-  const fromEnv = import.meta.env?.VITE_OPENREEL_AUTH_BROKER_BASE_URL as string | undefined;
-  return trimTrailingSlash(fromEnv && fromEnv.length > 0 ? fromEnv : "https://api.openreel.video");
+  const fromEnv = import.meta.env?.VITE_DOLLY_AUTH_BROKER_BASE_URL as string | undefined;
+  if (!fromEnv) throw new Error("Dolly's remote authentication broker is not configured.");
+  return trimTrailingSlash(fromEnv);
 }
 
 function gpuBaseUrl(): string {
-  const fromEnv = import.meta.env?.VITE_OPENREEL_GPU_BASE_URL as string | undefined;
-  return trimTrailingSlash(fromEnv && fromEnv.length > 0 ? fromEnv : "https://ai.openreel.video");
+  const fromEnv = import.meta.env?.VITE_DOLLY_GPU_BASE_URL as string | undefined;
+  if (!fromEnv) throw new Error("Dolly's remote GPU service is not configured.");
+  return trimTrailingSlash(fromEnv);
 }
 
 function nowSeconds(): number {

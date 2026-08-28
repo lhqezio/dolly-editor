@@ -19,7 +19,7 @@ vi.mock("electron", () => ({
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { migrateGpuCacheOnUpgrade } from "../src/main/gpu-cache-migration";
 
-const MARKER = ".openreel-build";
+const MARKER = ".dolly-editor-build";
 
 function seedDir(name: string): void {
   mkdirSync(path.join(userDataDir, name), { recursive: true });
@@ -28,7 +28,7 @@ function seedDir(name: string): void {
 
 describe("gpu cache migration", () => {
   beforeEach(() => {
-    userDataDir = path.join(tmpdir(), `orel-gpucache-${process.pid}-${Math.random().toString(36).slice(2)}`);
+    userDataDir = path.join(tmpdir(), `dolly-gpucache-${process.pid}-${Math.random().toString(36).slice(2)}`);
     mkdirSync(userDataDir, { recursive: true });
   });
   afterEach(() => {

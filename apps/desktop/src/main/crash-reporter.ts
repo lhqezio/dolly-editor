@@ -1,8 +1,7 @@
 import { app } from "electron";
 import os from "node:os";
 
-const CRASH_ENDPOINT =
-  process.env.OPENREEL_CRASH_ENDPOINT ?? "https://api.openreel.video/crash";
+const CRASH_ENDPOINT = process.env.DOLLY_CRASH_ENDPOINT?.trim() || null;
 const REPORT_TIMEOUT_MS = 4000;
 
 export interface CrashReportInput {
@@ -43,7 +42,10 @@ export function describeError(value: unknown): { message: string; stack?: string
 }
 
 async function send(report: CrashReportInput): Promise<void> {
+  if (!CRASH_ENDPOINT) return;
   try {
+    const endpoint = new URL(CRASH_ENDPOINT);
+    if (endpoint.protocol !== "https:") return;
     const payload = {
       ...report,
       message: report.message?.slice(0, 8000) ?? "unknown",
@@ -58,7 +60,7 @@ async function send(report: CrashReportInput): Promise<void> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REPORT_TIMEOUT_MS);
     try {
-      await fetch(CRASH_ENDPOINT, {
+      await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

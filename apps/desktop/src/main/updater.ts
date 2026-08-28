@@ -29,12 +29,25 @@ function runCheckWhenLoaded(win: BrowserWindow, run: () => void): void {
   }
 }
 
-// Wires electron-updater to check GitHub releases on launch, download in the
-// background, and install on the next quit. The quit path runs the unsaved-
-// changes guard first (autoInstallOnAppQuit fires on the normal quit sequence),
-// so updates never bypass the save prompt. No-op in dev (no published feed).
+function configuredFeedUrl(): string | null {
+  if (process.env.DOLLY_ENABLE_AUTO_UPDATE !== "1") return null;
+  const raw = process.env.DOLLY_UPDATE_URL?.trim();
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+// Updates are intentionally opt-in until Dolly owns a signed release feed.
 export function initAutoUpdater(): void {
   if (!app.isPackaged) return;
+  const feedUrl = configuredFeedUrl();
+  if (!feedUrl) return;
+
+  autoUpdater.setFeedURL({ provider: "generic", url: feedUrl });
 
   // Notify → (user-consented) download → install on quit. The download is not
   // automatic; the renderer triggers it after telling the user an update
